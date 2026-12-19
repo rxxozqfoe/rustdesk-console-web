@@ -303,6 +303,8 @@ export const CUSTOM_CLIENT_EXTRA_SECTIONS: OptionSection[] = [
       { key: 'allow-sync-clipboard-between-sessions', type: 'toggle', defaultVal: N },
       // unset = ask before the remote terminal writes the clipboard (OSC 52)
       { key: 'allow-terminal-clipboard-write', type: 'toggle' },
+      // 1.5.4+: Windows controller forwards Unicode (Auto-Type) input
+      { key: 'allow-unicode-input', type: 'toggle', defaultVal: N },
       // 1.5.5+
       {
         key: 'allow-close-other-connections-on-remote-desktop-window-close',

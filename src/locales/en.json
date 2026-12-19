@@ -363,6 +363,7 @@
       "allow-sync-clipboard-between-sessions": "Sync Clipboard Between Sessions",
       "allow-terminal-clipboard-write": "Allow Terminal Clipboard Write (OSC 52)",
       "allow-close-other-connections-on-remote-desktop-window-close": "Close Other Connections with the Remote Desktop Window",
+      "allow-unicode-input": "Forward Unicode Input (Windows)",
       "disable-floating-window": "Disable Floating Window",
       "floating-window-size": "Floating Window Size",
       "floating-window-untouchable": "Floating Window Untouchable",

@@ -363,6 +363,7 @@
       "allow-sync-clipboard-between-sessions": "在多個連線間同步剪貼簿",
       "allow-terminal-clipboard-write": "允許終端機寫入剪貼簿（OSC 52）",
       "allow-close-other-connections-on-remote-desktop-window-close": "關閉遠端桌面視窗時一併關閉其他連線",
+      "allow-unicode-input": "轉送 Unicode 輸入（Windows）",
       "disable-floating-window": "停用懸浮窗",
       "floating-window-size": "懸浮窗大小",
       "floating-window-untouchable": "懸浮窗穿透",
