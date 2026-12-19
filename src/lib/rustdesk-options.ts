@@ -10,6 +10,8 @@ export interface OptionDef {
   // A strategy push only writes the client's Config::options. Options the
   // client reads from its built-in, local or display settings instead take
   // effect only when built into a custom client, so strategies leave them out.
+  // So do the options a 1.5.3+ client drops from a strategy push
+  // (BLOCKED_CONFIG_OPTIONS in rustdesk src/hbbs_http/sync.rs).
   customOnly?: boolean
 }
 
@@ -70,22 +72,29 @@ const SHARED_SECTIONS: OptionSection[] = [
       },
       { key: 'allow-scope-violation-close', type: 'toggle', defaultVal: N },
       { key: 'allow-scope-violation-alarm', type: 'toggle', defaultVal: N },
+      // A 1.5.3+ client drops these from a strategy push
+      { key: 'enable-trusted-devices', type: 'toggle', defaultVal: Y, customOnly: true },
+      { key: 'trusted-device-expiration-days', type: 'text', customOnly: true }, // 1.5.3+
     ],
   },
   {
     titleKey: 'strategies.section_network',
     options: [
-      { key: 'custom-rendezvous-server', type: 'text' },
-      { key: 'api-server', type: 'text' },
-      { key: 'relay-server', type: 'text' },
-      { key: 'key', type: 'text' },
-      { key: 'ice-servers', type: 'text' },
+      // Server endpoints and transport security: a 1.5.3+ client drops
+      // these from a strategy push, so only a custom client sets them.
+      { key: 'custom-rendezvous-server', type: 'text', customOnly: true },
+      { key: 'api-server', type: 'text', customOnly: true },
+      { key: 'relay-server', type: 'text', customOnly: true },
+      { key: 'key', type: 'text', customOnly: true },
+      { key: 'ice-servers', type: 'text', customOnly: true },
       { key: 'enable-lan-discovery', type: 'toggle', defaultVal: Y },
       { key: 'direct-server', type: 'toggle', defaultVal: N },
       { key: 'direct-access-port', type: 'text' },
       { key: 'disable-udp', type: 'toggle', defaultVal: N },
-      { key: 'allow-websocket', type: 'toggle', defaultVal: N },
-      { key: 'allow-insecure-tls-fallback', type: 'toggle', defaultVal: N },
+      { key: 'allow-websocket', type: 'toggle', defaultVal: N, customOnly: true },
+      // 1.5.1+: the port of a WebSocket proxy in front of hbbs/hbbr
+      { key: 'websocket-port', type: 'text', customOnly: true },
+      { key: 'allow-insecure-tls-fallback', type: 'toggle', defaultVal: N, customOnly: true },
       { key: 'use-raw-tcp-for-api', type: 'toggle', defaultVal: N, customOnly: true },
       // 1.5.0+
       { key: 'allow-kcp-congestion-control', type: 'toggle', defaultVal: N },
@@ -99,8 +108,9 @@ const SHARED_SECTIONS: OptionSection[] = [
       { key: 'auto-disconnect-timeout', type: 'text' },
       { key: 'allow-only-conn-window-open', type: 'toggle', defaultVal: N },
       { key: 'allow-auto-record-incoming', type: 'toggle', defaultVal: N },
-      // 1.5.0+: absolute path, used by the Windows service
-      { key: 'windows-service-video-save-directory', type: 'text' },
+      // 1.5.0+: absolute path, used by the Windows service. A 1.5.3+ client
+      // drops it from a strategy push.
+      { key: 'windows-service-video-save-directory', type: 'text', customOnly: true },
       { key: 'enable-abr', type: 'toggle', defaultVal: Y },
       { key: 'allow-remove-wallpaper', type: 'toggle', defaultVal: N },
       { key: 'allow-always-software-render', type: 'toggle', defaultVal: N },
@@ -109,6 +119,8 @@ const SHARED_SECTIONS: OptionSection[] = [
       { key: 'enable-hwcodec', type: 'toggle', defaultVal: Y },
       { key: 'enable-directx-capture', type: 'toggle', defaultVal: Y },
       { key: 'keep-awake-during-incoming-sessions', type: 'toggle', defaultVal: N },
+      // 1.5.4+: Linux DRM screen capture
+      { key: 'allow-drm-capture', type: 'toggle', defaultVal: N },
       {
         key: 'keep-awake-during-outgoing-sessions',
         type: 'toggle',
@@ -119,6 +131,8 @@ const SHARED_SECTIONS: OptionSection[] = [
   },
   {
     titleKey: 'strategies.section_presets',
+    // A 1.5.3+ client drops every preset from a strategy push
+    customOnly: true,
     options: [
       { key: 'preset-address-book-name', type: 'text' },
       { key: 'preset-address-book-tag', type: 'text' },
@@ -153,6 +167,22 @@ const SHARED_SECTIONS: OptionSection[] = [
       // 1.5.0+
       { key: 'hide-general-settings', type: 'toggle', defaultVal: N },
       { key: 'hide-elevate-button-in-accept-window', type: 'toggle', defaultVal: N },
+      // 1.5.4+
+      { key: 'hide-account-password-login', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-os-password', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-send-clipboard-keystrokes', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-view-camera', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-terminal', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-tcp-tunneling', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-switch-sides', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-screenshot', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-voice-call', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-display-settings', type: 'toggle', defaultVal: N },
+      { key: 'hide-toolbar-keyboard-settings', type: 'toggle', defaultVal: N },
+      // 1.5.5+
+      { key: 'hide-view-camera-menu', type: 'toggle', defaultVal: N },
+      { key: 'hide-terminal-menu', type: 'toggle', defaultVal: N },
+      { key: 'hide-tcp-tunneling-menu', type: 'toggle', defaultVal: N },
     ],
   },
   {
@@ -171,6 +201,8 @@ const SHARED_SECTIONS: OptionSection[] = [
       { key: 'display-name', type: 'text' },
       { key: 'avatar', type: 'text' },
       { key: 'remove-preset-password-warning', type: 'toggle', defaultVal: N },
+      // 1.5.4+: Quit button text of an incoming-only client
+      { key: 'quit-button-text', type: 'text' },
     ],
   },
   {
@@ -178,6 +210,9 @@ const SHARED_SECTIONS: OptionSection[] = [
     options: [
       { key: 'allow-numeric-one-time-password', type: 'toggle', defaultVal: N },
       { key: 'allow-auto-update', type: 'toggle', defaultVal: N },
+      // 1.5.4+: seconds, 15-300, default 15. The console shows a device as
+      // online for 90s after its last heartbeat, so keep this under 90.
+      { key: 'api-idle-heartbeat-interval-seconds', type: 'text' },
       {
         key: 'allow-command-line-settings-when-settings-disabled',
         type: 'toggle',
@@ -268,6 +303,12 @@ export const CUSTOM_CLIENT_EXTRA_SECTIONS: OptionSection[] = [
       { key: 'allow-sync-clipboard-between-sessions', type: 'toggle', defaultVal: N },
       // unset = ask before the remote terminal writes the clipboard (OSC 52)
       { key: 'allow-terminal-clipboard-write', type: 'toggle' },
+      // 1.5.5+
+      {
+        key: 'allow-close-other-connections-on-remote-desktop-window-close',
+        type: 'toggle',
+        defaultVal: N,
+      },
     ],
   },
   {
